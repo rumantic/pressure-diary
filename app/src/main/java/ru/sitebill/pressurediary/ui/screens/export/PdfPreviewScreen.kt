@@ -48,12 +48,14 @@ fun PdfPreviewScreen(
     onBack: () -> Unit = {},
     viewModel: PdfPreviewViewModel = viewModel(factory = PdfPreviewViewModel.Factory),
 ) {
-    val entries by viewModel.entries.collectAsState()
+    val loadedEntries by viewModel.entries.collectAsState()
+    val entries = loadedEntries.orEmpty()
     val context = LocalContext.current
     var pdfFile by remember { mutableStateOf<File?>(null) }
 
-    LaunchedEffect(entries) {
-        pdfFile = withContext(Dispatchers.IO) { PdfReportGenerator.generate(context, entries) }
+    LaunchedEffect(loadedEntries) {
+        val data = loadedEntries ?: return@LaunchedEffect
+        pdfFile = withContext(Dispatchers.IO) { PdfReportGenerator.generate(context, data) }
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {

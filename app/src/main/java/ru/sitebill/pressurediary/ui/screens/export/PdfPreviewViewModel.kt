@@ -15,8 +15,8 @@ import ru.sitebill.pressurediary.ui.appContainer
 
 class PdfPreviewViewModel(private val repository: MeasurementRepository) : ViewModel() {
 
-    private val _entries = MutableStateFlow<List<MeasurementEntry>>(emptyList())
-    val entries: StateFlow<List<MeasurementEntry>> = _entries.asStateFlow()
+    private val _entries = MutableStateFlow<List<MeasurementEntry>?>(null)
+    val entries: StateFlow<List<MeasurementEntry>?> = _entries.asStateFlow()
 
     init {
         viewModelScope.launch {

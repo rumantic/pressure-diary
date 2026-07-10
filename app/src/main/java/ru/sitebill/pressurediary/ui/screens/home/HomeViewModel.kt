@@ -27,7 +27,6 @@ data class ReminderUiState(
 )
 
 data class HomeUiState(
-    val userName: String = "Анна",
     val nextReminderLabel: String = "Утро",
     val nextReminderTime: String = "08:00",
     val todayReminders: List<ReminderUiState> = emptyList(),

@@ -79,20 +79,6 @@ fun HomeScreen(
 
         Spacer(Modifier.height(20.dp))
 
-        Text(
-            text = "Здравствуйте, ${uiState.userName}!",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = "Не забудьте измерить давление",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        Spacer(Modifier.height(20.dp))
-
         NextMeasurementCard(
             label = uiState.nextReminderLabel,
             time = uiState.nextReminderTime,

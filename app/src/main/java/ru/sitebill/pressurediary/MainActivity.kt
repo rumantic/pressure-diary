@@ -4,7 +4,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import ru.sitebill.pressurediary.ui.screens.home.HomeScreen
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ru.sitebill.pressurediary.data.ThemeMode
+import ru.sitebill.pressurediary.ui.AppThemeViewModel
+import ru.sitebill.pressurediary.ui.PressureDiaryApp
 import ru.sitebill.pressurediary.ui.theme.PressureDiaryTheme
 
 class MainActivity : ComponentActivity() {
@@ -12,8 +18,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            PressureDiaryTheme {
-                HomeScreen()
+            val themeViewModel: AppThemeViewModel = viewModel(factory = AppThemeViewModel.Factory)
+            val themeMode by themeViewModel.themeMode.collectAsState()
+            val darkTheme = when (themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            }
+            PressureDiaryTheme(darkTheme = darkTheme) {
+                PressureDiaryApp()
             }
         }
     }

@@ -1,6 +1,7 @@
 package ru.sitebill.pressurediary.ui.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -16,18 +18,19 @@ import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,10 +40,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.sitebill.pressurediary.ui.components.IconBadge
-import ru.sitebill.pressurediary.ui.components.PdBottomNavBar
 import ru.sitebill.pressurediary.ui.components.PdCard
-import ru.sitebill.pressurediary.ui.components.PdNavDestination
 import ru.sitebill.pressurediary.ui.components.PdPrimaryButton
 import ru.sitebill.pressurediary.ui.theme.MetricDisplay
 import ru.sitebill.pressurediary.ui.theme.Moon
@@ -52,92 +54,76 @@ import ru.sitebill.pressurediary.ui.theme.PurpleLight
 import ru.sitebill.pressurediary.ui.theme.Success
 import ru.sitebill.pressurediary.ui.theme.Sun
 import ru.sitebill.pressurediary.ui.theme.SunBg
-
-data class Reminder(
-    val time: String,
-    val label: String,
-    val icon: ImageVector,
-    val iconBg: androidx.compose.ui.graphics.Color,
-    val iconTint: androidx.compose.ui.graphics.Color,
-    val done: Boolean,
-)
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun HomeScreen(
-    userName: String = "Анна",
+    modifier: Modifier = Modifier,
     onStartMeasurement: () -> Unit = {},
-    onOpenLastEntry: () -> Unit = {},
+    onOpenEntry: (Long) -> Unit = {},
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
-    var selectedDestination by remember { mutableStateOf(PdNavDestination.Home) }
+    val uiState by viewModel.uiState.collectAsState()
 
-    val reminders = remember {
-        listOf(
-            Reminder("08:00", "Утро", Icons.Filled.WbSunny, SunBg, Sun, done = true),
-            Reminder("20:00", "Вечер", Icons.Filled.Bedtime, MoonBg, Moon, done = false),
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp),
+    ) {
+        Spacer(Modifier.height(12.dp))
+
+        TopBar(reminders = uiState.todayReminders)
+
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            text = "Здравствуйте, ${uiState.userName}!",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
         )
-    }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Не забудьте измерить давление",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            PdBottomNavBar(
-                selected = selectedDestination,
-                onSelect = { selectedDestination = it },
-            )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
-        ) {
-            Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(20.dp))
 
-            TopBar()
+        NextMeasurementCard(
+            label = uiState.nextReminderLabel,
+            time = uiState.nextReminderTime,
+            onStartMeasurement = onStartMeasurement,
+        )
 
-            Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(20.dp))
 
-            Text(
-                text = "Здравствуйте, $userName!",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Не забудьте измерить давление",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Text(
+            text = "Напоминания на сегодня",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(Modifier.height(12.dp))
 
-            Spacer(Modifier.height(20.dp))
-
-            NextMeasurementCard(onStartMeasurement)
-
-            Spacer(Modifier.height(20.dp))
-
-            Text(
-                text = "Напоминания на сегодня",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Spacer(Modifier.height(12.dp))
-
-            PdCard {
-                reminders.forEachIndexed { index, reminder ->
-                    ReminderRow(reminder)
-                    if (index != reminders.lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 12.dp),
-                            color = MaterialTheme.colorScheme.outline,
-                        )
-                    }
+        PdCard {
+            uiState.todayReminders.forEachIndexed { index, reminder ->
+                ReminderRow(reminder)
+                if (index != uiState.todayReminders.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        color = MaterialTheme.colorScheme.outline,
+                    )
                 }
             }
+        }
 
-            Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(20.dp))
 
+        val lastEntry = uiState.lastEntry
+        if (lastEntry != null) {
             Text(
                 text = "Последняя запись",
                 style = MaterialTheme.typography.titleMedium,
@@ -145,46 +131,68 @@ fun HomeScreen(
             )
             Spacer(Modifier.height(12.dp))
 
-            LastEntryCard(
-                date = "08.07.2026",
-                time = "08:15",
-                systolic = 120,
-                diastolic = 80,
-                pulse = 72,
-                onClick = onOpenLastEntry,
-            )
+            val zone = ZoneId.systemDefault()
+            val dateTime = Instant.ofEpochMilli(lastEntry.timestampMillis).atZone(zone)
+            val date = dateTime.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+            val time = dateTime.format(DateTimeFormatter.ofPattern("HH:mm"))
 
-            Spacer(Modifier.height(24.dp))
+            LastEntryCard(
+                date = date,
+                time = time,
+                systolic = lastEntry.systolic,
+                diastolic = lastEntry.diastolic,
+                pulse = lastEntry.pulse,
+                onClick = { onOpenEntry(lastEntry.id) },
+            )
         }
+
+        Spacer(Modifier.height(24.dp))
     }
 }
 
 @Composable
-private fun TopBar() {
+private fun TopBar(reminders: List<ReminderUiState>) {
+    var showNotifications by remember { mutableStateOf(false) }
+    val pending = reminders.filter { !it.done }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = { }) {
-            Icon(
-                imageVector = Icons.Filled.Menu,
-                contentDescription = "Меню",
-                tint = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        IconButton(onClick = { }) {
-            Icon(
-                imageVector = Icons.Filled.Notifications,
-                contentDescription = "Уведомления",
-                tint = MaterialTheme.colorScheme.onBackground,
-            )
+        Box {
+            IconButton(onClick = { showNotifications = true }) {
+                Icon(
+                    imageVector = Icons.Filled.Notifications,
+                    contentDescription = "Уведомления",
+                    tint = MaterialTheme.colorScheme.onBackground,
+                )
+            }
+            DropdownMenu(
+                expanded = showNotifications,
+                onDismissRequest = { showNotifications = false },
+            ) {
+                if (pending.isEmpty()) {
+                    DropdownMenuItem(
+                        text = { Text("Нет новых уведомлений") },
+                        onClick = { showNotifications = false },
+                    )
+                } else {
+                    pending.forEach { reminder ->
+                        DropdownMenuItem(
+                            text = { Text("Не забудьте: ${reminder.label.lowercase()}е измерение в ${reminder.time}") },
+                            modifier = Modifier.widthIn(max = 260.dp),
+                            onClick = { showNotifications = false },
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun NextMeasurementCard(onStartMeasurement: () -> Unit) {
+private fun NextMeasurementCard(label: String, time: String, onStartMeasurement: () -> Unit) {
     PdCard(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = "Следующее измерение",
@@ -197,12 +205,12 @@ private fun NextMeasurementCard(onStartMeasurement: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(
-                    text = "Утро",
+                    text = label,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = "08:00",
+                    text = time,
                     style = MetricDisplay,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -214,12 +222,16 @@ private fun NextMeasurementCard(onStartMeasurement: () -> Unit) {
 }
 
 @Composable
-private fun ReminderRow(reminder: Reminder) {
+private fun ReminderRow(reminder: ReminderUiState) {
+    val (icon: ImageVector, bg, tint) = when (reminder.period) {
+        ReminderPeriod.MORNING -> Triple(Icons.Filled.WbSunny, SunBg, Sun)
+        ReminderPeriod.EVENING -> Triple(Icons.Filled.Bedtime, MoonBg, Moon)
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconBadge(icon = reminder.icon, background = reminder.iconBg, tint = reminder.iconTint, size = 40.dp)
+        IconBadge(icon = icon, background = bg, tint = tint, size = 40.dp)
         Spacer(Modifier.width(14.dp))
         Text(
             text = reminder.time,
@@ -295,6 +307,6 @@ private fun LastEntryCard(
 @Composable
 private fun HomeScreenPreview() {
     PressureDiaryTheme {
-        HomeScreen()
+        // Preview renders without a real ViewModel/DB; kept minimal on purpose.
     }
 }

@@ -1,5 +1,11 @@
 package ru.sitebill.pressurediary.ui.screens.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,8 +40,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.sitebill.pressurediary.data.ThemeMode
 import ru.sitebill.pressurediary.ui.components.PdCard
@@ -43,12 +51,38 @@ import ru.sitebill.pressurediary.ui.components.PdCard
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)) {
     val settings by viewModel.settings.collectAsState()
+    val context = LocalContext.current
 
     var editingMorning by remember { mutableStateOf(false) }
     var editingEvening by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showLeadMenu by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            viewModel.setRemindersEnabled(true)
+        } else {
+            Toast.makeText(context, "Без разрешения на уведомления напоминания показываться не будут", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun onRemindersToggled(enabled: Boolean) {
+        if (!enabled) {
+            viewModel.setRemindersEnabled(false)
+            return
+        }
+        val permissionNeeded = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        val alreadyGranted = !permissionNeeded ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (alreadyGranted) {
+            viewModel.setRemindersEnabled(true)
+        } else {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -66,6 +100,23 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(factory = SettingsVi
 
         SectionLabel("Напоминания")
         PdCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Включить уведомления",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Switch(
+                    checked = settings.remindersEnabled,
+                    onCheckedChange = ::onRemindersToggled,
+                    colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
+                )
+            }
+            RowDivider()
             SettingsRow(
                 title = "Утреннее измерение",
                 value = formatMinutes(settings.morningReminderMinutes),

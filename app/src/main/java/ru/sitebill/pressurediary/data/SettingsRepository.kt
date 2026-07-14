@@ -18,6 +18,7 @@ class SettingsRepository(private val context: Context) {
         val EVENING_MIN = intPreferencesKey("evening_reminder_minutes")
         val LEAD_MIN = intPreferencesKey("reminder_lead_minutes")
         val REPEAT = booleanPreferencesKey("reminder_repeat_enabled")
+        val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
         val UNIT = stringPreferencesKey("measurement_unit")
         val THEME = stringPreferencesKey("theme_mode")
     }
@@ -29,6 +30,7 @@ class SettingsRepository(private val context: Context) {
             eveningReminderMinutes = prefs[Keys.EVENING_MIN] ?: defaults.eveningReminderMinutes,
             reminderLeadMinutes = prefs[Keys.LEAD_MIN] ?: defaults.reminderLeadMinutes,
             reminderRepeatEnabled = prefs[Keys.REPEAT] ?: defaults.reminderRepeatEnabled,
+            remindersEnabled = prefs[Keys.REMINDERS_ENABLED] ?: defaults.remindersEnabled,
             measurementUnit = prefs[Keys.UNIT]?.let { MeasurementUnit.valueOf(it) } ?: defaults.measurementUnit,
             themeMode = prefs[Keys.THEME]?.let { ThemeMode.valueOf(it) } ?: defaults.themeMode,
         )
@@ -48,6 +50,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setReminderRepeatEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.REPEAT] = enabled }
+    }
+
+    suspend fun setRemindersEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.REMINDERS_ENABLED] = enabled }
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {

@@ -10,6 +10,7 @@ data class AppSettings(
     val eveningReminderMinutes: Int = 20 * 60,
     val reminderLeadMinutes: Int = 15,
     val reminderRepeatEnabled: Boolean = true,
+    val remindersEnabled: Boolean = false,
     val measurementUnit: MeasurementUnit = MeasurementUnit.MMHG,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
 )

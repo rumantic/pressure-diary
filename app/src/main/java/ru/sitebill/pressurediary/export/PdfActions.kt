@@ -1,5 +1,7 @@
 package ru.sitebill.pressurediary.export
 
+import android.app.DownloadManager
+import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -35,22 +37,55 @@ object PdfActions {
         )
     }
 
-    /** Saves into the public Downloads collection; returns the resulting content Uri, or null on failure. */
+    /**
+     * Saves into the public Downloads collection and registers the file with DownloadManager
+     * so the system shows the usual "download complete" notification and icon.
+     * Returns the resulting content Uri, or null on failure.
+     */
     fun saveToDownloads(context: Context, file: File, displayName: String): Uri? {
         val resolver = context.contentResolver
+        val mimeType = "application/pdf"
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
-            put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
             put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
-        return try {
+        try {
             resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
                 ?: run { resolver.delete(uri, null, null); return null }
-            uri
         } catch (e: Exception) {
             resolver.delete(uri, null, null)
-            null
+            return null
         }
+
+        registerAsCompletedDownload(context, resolver, uri, displayName, mimeType, file.length())
+        return uri
+    }
+
+    /** Best-effort: the file is already saved even if the DownloadManager registration fails. */
+    private fun registerAsCompletedDownload(
+        context: Context,
+        resolver: ContentResolver,
+        uri: Uri,
+        displayName: String,
+        mimeType: String,
+        length: Long,
+    ) {
+        val path = queryDataPath(resolver, uri) ?: return
+        try {
+            val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            downloadManager.addCompletedDownload(displayName, displayName, true, mimeType, path, length, true)
+        } catch (e: Exception) {
+            // Ignore: notification is a nice-to-have, the saved file itself is what matters.
+        }
+    }
+
+    private fun queryDataPath(resolver: ContentResolver, uri: Uri): String? {
+        resolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null)?.use { cursor ->
+            val index = cursor.getColumnIndex(MediaStore.MediaColumns.DATA)
+            if (index >= 0 && cursor.moveToFirst()) return cursor.getString(index)
+        }
+        return null
     }
 }

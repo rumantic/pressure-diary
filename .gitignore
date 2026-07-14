@@ -1,16 +1,32 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
+# Gradle
+.gradle/
+**/build/
 /captures
-.externalNativeBuild
-.cxx
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ
+*.iml
+.idea/
+.kotlin/
+
+# Local config (device-specific SDK paths, signing, secrets)
 local.properties
-/.idea
+keystore.properties
+*.jks
+*.keystore
+
+# Build outputs (apk/aab/mapping/reports produced outside the module build/ dir)
+app/release/
+app/debug/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Other editors
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.sitebill.pressurediary.analytics.Analytics
 import ru.sitebill.pressurediary.data.MeasurementEntry
 import ru.sitebill.pressurediary.data.MeasurementRepository
 import ru.sitebill.pressurediary.data.Wellbeing
@@ -85,6 +86,15 @@ class MeasurementViewModel(
         viewModelScope.launch {
             val savedId = repository.save(entry)
             _draft.update { it.copy(savedEntryId = savedId) }
+            Analytics.trackEvent(
+                "measurement_saved",
+                mapOf(
+                    "mode" to if (isEditMode) "edit" else "new",
+                    "origin" to origin,
+                    "wellbeing" to d.wellbeing.name,
+                    "medications_taken" to d.medicationsTaken,
+                ),
+            )
             onSaved()
         }
     }

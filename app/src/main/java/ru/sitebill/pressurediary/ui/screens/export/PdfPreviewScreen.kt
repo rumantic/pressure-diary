@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.IosShare
@@ -26,6 +27,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +35,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ru.sitebill.pressurediary.analytics.Analytics
 import ru.sitebill.pressurediary.export.PdfActions
 import ru.sitebill.pressurediary.export.PdfReportGenerator
 import ru.sitebill.pressurediary.ui.common.label
@@ -51,6 +55,7 @@ fun PdfPreviewScreen(
     val loadedEntries by viewModel.entries.collectAsState()
     val entries = loadedEntries.orEmpty()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var pdfFile by remember { mutableStateOf<File?>(null) }
 
     LaunchedEffect(loadedEntries) {
@@ -127,13 +132,28 @@ fun PdfPreviewScreen(
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             PreviewAction(icon = Icons.Filled.IosShare, label = "Поделиться", enabled = pdfFile != null) {
-                pdfFile?.let { PdfActions.share(context, it) }
+                pdfFile?.let {
+                    Analytics.trackEvent("export_pdf_shared")
+                    PdfActions.share(context, it)
+                }
             }
             PreviewAction(icon = Icons.Filled.Print, label = "Печать", enabled = pdfFile != null) {
-                pdfFile?.let { PdfActions.print(context, it) }
+                pdfFile?.let {
+                    Analytics.trackEvent("export_pdf_printed")
+                    PdfActions.print(context, it)
+                }
             }
             PreviewAction(icon = Icons.Filled.SaveAlt, label = "Сохранить", enabled = pdfFile != null) {
-                pdfFile?.let { PdfActions.saveToDownloads(context, it, "diary-export.pdf") }
+                pdfFile?.let { file ->
+                    Analytics.trackEvent("export_pdf_saved")
+                    scope.launch {
+                        val saved = withContext(Dispatchers.IO) {
+                            PdfActions.saveToDownloads(context, file, "diary-export.pdf")
+                        }
+                        val message = if (saved != null) "Сохранено в Загрузки" else "Не удалось сохранить файл"
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
         Spacer(Modifier.height(20.dp))

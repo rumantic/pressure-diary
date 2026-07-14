@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ru.sitebill.pressurediary.analytics.Analytics
 import ru.sitebill.pressurediary.data.AppSettings
 import ru.sitebill.pressurediary.data.MeasurementRepository
 import ru.sitebill.pressurediary.data.SettingsRepository
@@ -24,26 +25,32 @@ class SettingsViewModel(
 
     fun setMorningReminderMinutes(minutes: Int) = viewModelScope.launch {
         settingsRepository.setMorningReminderMinutes(minutes)
+        Analytics.trackEvent("settings_reminder_changed", mapOf("field" to "morning"))
     }
 
     fun setEveningReminderMinutes(minutes: Int) = viewModelScope.launch {
         settingsRepository.setEveningReminderMinutes(minutes)
+        Analytics.trackEvent("settings_reminder_changed", mapOf("field" to "evening"))
     }
 
     fun setReminderLeadMinutes(minutes: Int) = viewModelScope.launch {
         settingsRepository.setReminderLeadMinutes(minutes)
+        Analytics.trackEvent("settings_reminder_changed", mapOf("field" to "lead"))
     }
 
     fun setReminderRepeatEnabled(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setReminderRepeatEnabled(enabled)
+        Analytics.trackEvent("settings_reminder_changed", mapOf("field" to "repeat_enabled", "value" to enabled))
     }
 
     fun setThemeMode(mode: ThemeMode) = viewModelScope.launch {
         settingsRepository.setThemeMode(mode)
+        Analytics.trackEvent("settings_theme_changed", mapOf("mode" to mode.name))
     }
 
     fun deleteAllData() = viewModelScope.launch {
         measurementRepository.deleteAll()
+        Analytics.trackEvent("settings_data_deleted")
     }
 
     companion object {

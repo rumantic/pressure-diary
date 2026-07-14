@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ru.sitebill.pressurediary.analytics.Analytics
 import ru.sitebill.pressurediary.data.MeasurementEntry
 import ru.sitebill.pressurediary.data.MeasurementRepository
 import ru.sitebill.pressurediary.ui.appContainer
@@ -29,6 +30,7 @@ class EntryDetailViewModel(
         val current = entry.value ?: return
         viewModelScope.launch {
             repository.delete(current)
+            Analytics.trackEvent("measurement_deleted")
             onDeleted()
         }
     }

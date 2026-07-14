@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -16,6 +17,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import ru.sitebill.pressurediary.analytics.Analytics
 import ru.sitebill.pressurediary.ui.components.PdBottomNavBar
 import ru.sitebill.pressurediary.ui.components.PdNavDestination
 import ru.sitebill.pressurediary.ui.navigation.Routes
@@ -40,6 +42,10 @@ fun PressureDiaryApp() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute in TAB_ROUTES
+
+    LaunchedEffect(currentRoute) {
+        currentRoute?.let { Analytics.trackScreen(it) }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
+import ru.sitebill.pressurediary.analytics.Analytics
 import ru.sitebill.pressurediary.export.TextReportGenerator
 import ru.sitebill.pressurediary.ui.components.PdCard
 import ru.sitebill.pressurediary.ui.components.PdPrimaryButton
@@ -94,8 +95,12 @@ fun ExportScreen(
             text = "Сформировать",
             onClick = {
                 when (format) {
-                    ExportFormat.PDF -> onGeneratePdf()
+                    ExportFormat.PDF -> {
+                        Analytics.trackEvent("export_generated", mapOf("format" to "pdf"))
+                        onGeneratePdf()
+                    }
                     ExportFormat.TEXT -> scope.launch {
+                        Analytics.trackEvent("export_generated", mapOf("format" to "text"))
                         val entries = viewModel.loadAllEntries()
                         val text = TextReportGenerator.generate(entries)
                         val intent = Intent(Intent.ACTION_SEND).apply {

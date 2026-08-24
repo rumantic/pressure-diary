@@ -18,10 +18,8 @@ object Routes {
     fun measurementGraph(origin: String, entryId: Long = NO_ENTRY_ID) =
         "measurement?origin=$origin&entryId=$entryId"
 
-    const val STEP_1 = "measurement/step1"
-    const val STEP_2 = "measurement/step2"
-    const val STEP_3 = "measurement/step3"
-    const val STEP_4 = "measurement/step4"
+    const val STEP_VALUES = "measurement/values"
+    const val STEP_DETAILS = "measurement/details"
     const val SAVED = "measurement/saved"
 
     const val EXPORT = "export"

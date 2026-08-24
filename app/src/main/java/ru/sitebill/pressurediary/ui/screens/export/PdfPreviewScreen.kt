@@ -40,7 +40,6 @@ import kotlinx.coroutines.withContext
 import ru.sitebill.pressurediary.analytics.Analytics
 import ru.sitebill.pressurediary.export.PdfActions
 import ru.sitebill.pressurediary.export.PdfReportGenerator
-import ru.sitebill.pressurediary.ui.common.label
 import ru.sitebill.pressurediary.ui.components.PdCard
 import java.io.File
 import java.time.Instant
@@ -98,7 +97,7 @@ fun PdfPreviewScreen(
                 entries.sortedByDescending { it.timestampMillis }.take(8).forEach { entry ->
                     Text(
                         text = "${Instant.ofEpochMilli(entry.timestampMillis).atZone(zone).format(fmt)}   " +
-                            "${entry.systolic}/${entry.diastolic}   ${entry.pulse} уд/мин   ${entry.wellbeing.label()}",
+                            "${entry.systolic}/${entry.diastolic}   ${entry.pulse} уд/мин",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )

@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import ru.sitebill.pressurediary.data.MeasurementEntry
-import ru.sitebill.pressurediary.ui.common.label
 import java.io.File
 import java.io.FileOutputStream
 import java.time.Instant
@@ -47,7 +46,7 @@ object PdfReportGenerator {
                 y += 24f
             }
 
-            val columns = listOf("Дата" to 0f, "Время" to 70f, "Сист." to 130f, "Диаст." to 190f, "Пульс" to 250f, "Самочувствие" to 310f)
+            val columns = listOf("Дата" to 0f, "Время" to 70f, "Сист." to 130f, "Диаст." to 190f, "Пульс" to 250f)
             columns.forEach { (label, offset) -> canvas.drawText(label, MARGIN + offset, y, headerPaint) }
             y += ROW_HEIGHT
 
@@ -58,7 +57,6 @@ object PdfReportGenerator {
                 canvas.drawText("${entry.systolic}", MARGIN + 130f, y, bodyPaint)
                 canvas.drawText("${entry.diastolic}", MARGIN + 190f, y, bodyPaint)
                 canvas.drawText("${entry.pulse}", MARGIN + 250f, y, bodyPaint)
-                canvas.drawText(entry.wellbeing.label(), MARGIN + 310f, y, bodyPaint)
                 y += ROW_HEIGHT
             }
 

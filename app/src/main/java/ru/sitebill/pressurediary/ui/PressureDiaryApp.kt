@@ -26,10 +26,8 @@ import ru.sitebill.pressurediary.ui.screens.entry.EntryDetailScreen
 import ru.sitebill.pressurediary.ui.screens.export.ExportScreen
 import ru.sitebill.pressurediary.ui.screens.export.PdfPreviewScreen
 import ru.sitebill.pressurediary.ui.screens.home.HomeScreen
-import ru.sitebill.pressurediary.ui.screens.measurement.MeasurementStep1Screen
-import ru.sitebill.pressurediary.ui.screens.measurement.MeasurementStep2Screen
-import ru.sitebill.pressurediary.ui.screens.measurement.MeasurementStep3Screen
-import ru.sitebill.pressurediary.ui.screens.measurement.MeasurementStep4Screen
+import ru.sitebill.pressurediary.ui.screens.measurement.MeasurementValuesScreen
+import ru.sitebill.pressurediary.ui.screens.measurement.MeasurementDetailsScreen
 import ru.sitebill.pressurediary.ui.screens.measurement.MeasurementSavedScreen
 import ru.sitebill.pressurediary.ui.screens.settings.SettingsScreen
 import ru.sitebill.pressurediary.ui.screens.stats.StatsScreen
@@ -121,44 +119,26 @@ fun PressureDiaryApp() {
             }
 
             navigation(
-                startDestination = Routes.STEP_1,
+                startDestination = Routes.STEP_VALUES,
                 route = Routes.MEASUREMENT_GRAPH_PATTERN,
             ) {
-                composable(Routes.STEP_1) { backStack ->
-                    MeasurementStep1Screen(
+                composable(Routes.STEP_VALUES) { backStack ->
+                    MeasurementValuesScreen(
                         parentEntry = remember(navController, backStack) {
                             navController.getBackStackEntry(Routes.MEASUREMENT_GRAPH_PATTERN)
                         },
-                        onNext = { navController.navigate(Routes.STEP_2) },
+                        onNext = { navController.navigate(Routes.STEP_DETAILS) },
                         onExit = { navController.popBackStack(Routes.MEASUREMENT_GRAPH_PATTERN, true) },
                     )
                 }
-                composable(Routes.STEP_2) { backStack ->
-                    MeasurementStep2Screen(
-                        parentEntry = remember(navController, backStack) {
-                            navController.getBackStackEntry(Routes.MEASUREMENT_GRAPH_PATTERN)
-                        },
-                        onNext = { navController.navigate(Routes.STEP_3) },
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-                composable(Routes.STEP_3) { backStack ->
-                    MeasurementStep3Screen(
-                        parentEntry = remember(navController, backStack) {
-                            navController.getBackStackEntry(Routes.MEASUREMENT_GRAPH_PATTERN)
-                        },
-                        onNext = { navController.navigate(Routes.STEP_4) },
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-                composable(Routes.STEP_4) { backStack ->
-                    MeasurementStep4Screen(
+                composable(Routes.STEP_DETAILS) { backStack ->
+                    MeasurementDetailsScreen(
                         parentEntry = remember(navController, backStack) {
                             navController.getBackStackEntry(Routes.MEASUREMENT_GRAPH_PATTERN)
                         },
                         onSaved = {
                             navController.navigate(Routes.SAVED) {
-                                popUpTo(Routes.STEP_1) { inclusive = true }
+                                popUpTo(Routes.STEP_VALUES) { inclusive = true }
                             }
                         },
                         onBack = { navController.popBackStack() },
@@ -170,7 +150,7 @@ fun PressureDiaryApp() {
                             navController.getBackStackEntry(Routes.MEASUREMENT_GRAPH_PATTERN)
                         },
                         onAddAnother = {
-                            navController.navigate(Routes.STEP_1) {
+                            navController.navigate(Routes.STEP_VALUES) {
                                 popUpTo(Routes.SAVED) { inclusive = true }
                             }
                         },

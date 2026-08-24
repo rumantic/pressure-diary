@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun MeasurementStepScaffold(
     stepIndex: Int,
-    totalSteps: Int = 4,
+    totalSteps: Int = 2,
     onBack: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {

@@ -65,7 +65,6 @@ class MeasurementViewModel(
     fun updateSystolic(value: Int) = _draft.update { it.copy(systolic = value) }
     fun updateDiastolic(value: Int) = _draft.update { it.copy(diastolic = value) }
     fun updatePulse(value: Int) = _draft.update { it.copy(pulse = value) }
-    fun updateWellbeing(value: Wellbeing) = _draft.update { it.copy(wellbeing = value) }
     fun updateComment(value: String) = _draft.update { it.copy(comment = value) }
     fun updateMedications(value: String) = _draft.update { it.copy(medications = value) }
     fun updateMedicationsTaken(value: Boolean) = _draft.update { it.copy(medicationsTaken = value) }
@@ -91,7 +90,6 @@ class MeasurementViewModel(
                 mapOf(
                     "mode" to if (isEditMode) "edit" else "new",
                     "origin" to origin,
-                    "wellbeing" to d.wellbeing.name,
                     "medications_taken" to d.medicationsTaken,
                 ),
             )

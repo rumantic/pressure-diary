@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
-import ru.sitebill.pressurediary.ui.common.label
 import ru.sitebill.pressurediary.ui.components.IconBadge
 import ru.sitebill.pressurediary.ui.components.PdCard
 import ru.sitebill.pressurediary.ui.components.PdPrimaryButton
@@ -106,12 +105,6 @@ fun MeasurementSavedScreen(
                     Text("уд/мин", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "Самочувствие: ${draft.wellbeing.label()}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
 
         Spacer(Modifier.height(28.dp))

@@ -30,8 +30,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.sitebill.pressurediary.data.MeasurementEntry
-import ru.sitebill.pressurediary.ui.common.emoji
-import ru.sitebill.pressurediary.ui.common.label
 import ru.sitebill.pressurediary.ui.components.PdCard
 import ru.sitebill.pressurediary.ui.components.PdPrimaryButton
 import java.time.Instant
@@ -124,8 +122,6 @@ private fun EntryDetailBody(entry: MeasurementEntry) {
         DetailRow("Диастолическое давление", "${entry.diastolic} мм рт. ст.")
         Spacer(Modifier.height(14.dp))
         DetailRow("Пульс", "${entry.pulse} уд/мин")
-        Spacer(Modifier.height(14.dp))
-        DetailRow("Самочувствие", "${entry.wellbeing.emoji()} ${entry.wellbeing.label()}")
         if (entry.comment.isNotBlank()) {
             Spacer(Modifier.height(14.dp))
             Text(
@@ -172,7 +168,6 @@ private fun shareEntry(context: android.content.Context, entry: MeasurementEntry
         appendLine("Дневник давления — запись от $dateTime")
         appendLine("Давление: ${entry.systolic}/${entry.diastolic} мм рт. ст.")
         appendLine("Пульс: ${entry.pulse} уд/мин")
-        appendLine("Самочувствие: ${entry.wellbeing.label()}")
         if (entry.comment.isNotBlank()) appendLine("Комментарий: ${entry.comment}")
     }
     val intent = Intent(Intent.ACTION_SEND).apply {

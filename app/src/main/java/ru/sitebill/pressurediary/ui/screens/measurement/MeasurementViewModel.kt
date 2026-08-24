@@ -27,6 +27,11 @@ data class MeasurementDraft(
     val medications: String = "",
     val medicationsTaken: Boolean = false,
     val savedEntryId: Long? = null,
+    /** True once the draft reflects real data — immediately for a new entry, after the
+     *  async load completes when editing. Lets the values screen tell "nothing loaded
+     *  yet" apart from "user hasn't typed anything", so it can prefill real values only
+     *  when editing instead of showing the numeric defaults as if the user entered them. */
+    val loaded: Boolean = false,
 )
 
 class MeasurementViewModel(
@@ -56,9 +61,12 @@ class MeasurementViewModel(
                         comment = entry.comment,
                         medications = entry.medications,
                         medicationsTaken = entry.medicationsTaken,
+                        loaded = true,
                     )
                 }
             }
+        } else {
+            _draft.update { it.copy(loaded = true) }
         }
     }
 
@@ -99,7 +107,7 @@ class MeasurementViewModel(
 
     fun resetForAnother() {
         existingTimestampMillis = null
-        _draft.value = MeasurementDraft()
+        _draft.value = MeasurementDraft(loaded = true)
     }
 
     companion object {

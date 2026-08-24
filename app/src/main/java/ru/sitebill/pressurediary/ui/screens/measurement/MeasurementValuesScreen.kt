@@ -13,6 +13,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,9 +50,21 @@ fun MeasurementValuesScreen(
     val viewModel: MeasurementViewModel = viewModel(parentEntry, factory = MeasurementViewModel.Factory)
     val draft by viewModel.draft.collectAsState()
 
-    var systolicText by rememberSaveable { mutableStateOf(draft.systolic.toString()) }
-    var diastolicText by rememberSaveable { mutableStateOf(draft.diastolic.toString()) }
-    var pulseText by rememberSaveable { mutableStateOf(draft.pulse.toString()) }
+    // Fields start empty and show example numbers as placeholders — the actual defaults
+    // (120/80/72) live only in MeasurementDraft as fallback values for save(), never as
+    // pre-filled text a user could mistake for something they entered. When editing an
+    // existing entry, prefill with its real values once the async load finishes.
+    var systolicText by rememberSaveable { mutableStateOf("") }
+    var diastolicText by rememberSaveable { mutableStateOf("") }
+    var pulseText by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(draft.loaded) {
+        if (draft.loaded && viewModel.isEditMode) {
+            systolicText = draft.systolic.toString()
+            diastolicText = draft.diastolic.toString()
+            pulseText = draft.pulse.toString()
+        }
+    }
 
     val systolicValid = systolicText.toIntOrNull()?.let { it in SYSTOLIC_RANGE } == true
     val diastolicValid = diastolicText.toIntOrNull()?.let { it in DIASTOLIC_RANGE } == true
@@ -77,6 +90,7 @@ fun MeasurementValuesScreen(
             PressureValueField(
                 label = "СИС",
                 unit = "мм рт. ст.",
+                placeholder = "120",
                 text = systolicText,
                 isValid = systolicValid,
                 accentColor = MaterialTheme.colorScheme.primary,
@@ -96,6 +110,7 @@ fun MeasurementValuesScreen(
             PressureValueField(
                 label = "ДИА",
                 unit = "мм рт. ст.",
+                placeholder = "80",
                 text = diastolicText,
                 isValid = diastolicValid,
                 accentColor = Pulse,
@@ -109,6 +124,7 @@ fun MeasurementValuesScreen(
             PressureValueField(
                 label = "Пульс",
                 unit = "уд/мин",
+                placeholder = "72",
                 text = pulseText,
                 isValid = pulseValid,
                 accentColor = Success,
@@ -133,6 +149,7 @@ fun MeasurementValuesScreen(
 private fun PressureValueField(
     label: String,
     unit: String,
+    placeholder: String,
     text: String,
     isValid: Boolean,
     accentColor: Color,
@@ -155,6 +172,14 @@ private fun PressureValueField(
                 textAlign = TextAlign.Center,
                 color = accentColor,
             ),
+            placeholder = {
+                Text(
+                    text = placeholder,
+                    style = TextStyle(fontSize = 26.sp, textAlign = TextAlign.Center),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
             singleLine = true,
             isError = text.isNotEmpty() && !isValid,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
